@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+
+    <!-- Screen 1: Start -->
+    <section id="start-screen" class="screen active">
+      <p class="tag">JavaScript Class Project</p>
+      <h1>Programming Quiz</h1>
+      <p class="subtitle">Test what you know about Python, HTML and CSS.</p>
+      <ul class="rules">
+        <li><span id="total-questions">0</span> questions</li>
+        <li>Choose one answer for each question</li>
+        <li>See your score at the end</li>
+      </ul>
+      <button id="start-btn" class="primary">Start Quiz</button>
+    </section>
+
+    <!-- Screen 2: Question -->
+    <section id="quiz-screen" class="screen">
+      <div class="top-row">
+        <span id="progress-text">Question 1 of 8</span>
+        <span id="score-text">Score: 0</span>
+      </div>
+      <div class="progress"><div id="progress-bar"></div></div>
+
+      <h2 id="question"></h2>
+      <div id="answers"></div>
+      <p id="feedback" class="feedback"></p>
+
+      <button id="next-btn" class="primary hidden">Next</button>
+    </section>
+
+    <!-- Screen 3: Result -->
+    <section id="result-screen" class="screen">
+      <p class="tag">Quiz complete</p>
+      <h1 id="result-title"></h1>
+      <p class="big-score"><span id="final-score">0</span> / <span id="final-total">0</span></p>
+      <p id="result-message" class="subtitle"></p>
+      <button id="restart-btn" class="primary">Play Again</button>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
