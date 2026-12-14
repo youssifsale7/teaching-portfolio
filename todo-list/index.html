@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <header>
+      <p class="tag">JavaScript Class Project</p>
+      <h1>My To-Do List</h1>
+      <p class="subtitle">Plan your day, one task at a time.</p>
+    </header>
+
+    <form id="task-form">
+      <input type="text" id="task-input" placeholder="What do you need to do?" maxlength="80" autocomplete="off">
+      <button type="submit">Add</button>
+    </form>
+    <p id="message" class="message"></p>
+
+    <div class="filters">
+      <button class="filter active" data-filter="all">All</button>
+      <button class="filter" data-filter="active">To do</button>
+      <button class="filter" data-filter="done">Done</button>
+    </div>
+
+    <ul id="task-list"></ul>
+    <p id="empty" class="empty">No tasks here. Add one above!</p>
+
+    <footer>
+      <span id="counter">0 tasks left</span>
+      <button id="clear-done" class="link-btn">Clear done tasks</button>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
