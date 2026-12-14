@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup Quest · Install, Remove, Set Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F8FF;--pan:#FFFFFF;--line:#D6E0F5;--cardline:#2F6FDE;--txt:#1E2A4A;--mut:#55628A;
+  --acc:#2F6FDE;--accsoft:#2F6FDE33;--acc2:#7C3AED;--ok:#1E9E62;--bad:#E5486E;--okf:#E3F8EE;--badf:#FFE6EC;--life:#E5486E;
+  --H:Fredoka,"Trebuchet MS",Arial,sans-serif;--B:Nunito,Calibri,Arial,sans-serif;--M:Fredoka,"Trebuchet MS",Arial,sans-serif;
+  --r:28px;--rs:20px;--pillr:999px;--noder:12px;--bw:4px;--cardsh:0 8px 0 #2F6FDE;--pillsh:0 5px 0 #2F6FDE;
+  --btnr:999px;--btnbg:#7C3AED;--btntxt:#fff;--btnbw:4px;--btnline:#fff;--btnsh:0 7px 0 #5B21B6;--press:0,6px;
+  --grad:linear-gradient(90deg,#2F6FDE,#7C3AED,#1E9E62,#D9730D,#E5486E);
+  --blue:#2F6FDE;--pur:#7C3AED;--grn:#1E9E62;--org:#D9730D;--pink:#E5486E;--teal:#0E93A0;--gold:#FFC933}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:var(--B);color:var(--txt);background:var(--bg);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+#app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:18px 16px 120px;min-height:100vh;display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.card{background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--r);box-shadow:var(--cardsh)}
+.panel{padding:clamp(16px,3vw,30px)}
+.center{display:flex;flex-direction:column;align-items:center;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--H);font-weight:800;font-size:clamp(17px,2.2vw,21px);letter-spacing:.05em;
+  padding:16px 34px;border-radius:var(--btnr);background:var(--btnbg);color:var(--btntxt);border:var(--btnbw) solid var(--btnline);box-shadow:var(--btnsh);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(var(--press));box-shadow:none}
+.btn.ghost{background:var(--pan);color:var(--txt)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+#hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+.pill{display:flex;align-items:center;gap:8px;background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--pillr);padding:7px 15px;font-weight:800;font-size:17px;box-shadow:var(--pillsh)}
+.pill .lab{font-family:var(--M);font-size:13px;color:var(--mut);letter-spacing:.12em;font-weight:700}
+#score{font-family:var(--M);font-size:21px;min-width:60px;text-align:right;font-weight:700}
+#combo{font-family:var(--M);color:var(--acc2);font-weight:700}
+.lives{display:flex;gap:5px;align-items:center;font-size:20px;line-height:1}
+.lives i{font-style:normal;color:var(--life)}
+.lives i.off{color:var(--line);filter:grayscale(1)}
+#map{display:flex;align-items:center;margin-left:auto}
+#map .node{width:32px;height:32px;border-radius:var(--noder);border:var(--bw) solid var(--cardline);background:var(--pan);font-family:var(--M);font-weight:700;font-size:13px;display:grid;place-items:center;color:var(--mut)}
+#map .wire{width:16px;height:4px;background:var(--line)}
+#map .node.done{color:#fff;border-color:var(--txt)}
+#map .node.cur{box-shadow:0 0 0 4px var(--accsoft);border-color:var(--acc);color:var(--acc)}
+#map .wire.done{background:var(--acc)}
+#stage{flex:1;display:flex;flex-direction:column}
+.screen{animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.tag{font-family:var(--M);font-size:15px;font-weight:700;letter-spacing:.14em;color:var(--acc)}
+h1,h2{font-family:var(--H);font-weight:900;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4.2vw,44px)}
+.uline{height:7px;border-radius:4px;background:var(--grad);width:160px;margin-top:8px}
+.task{font-size:clamp(17px,2.2vw,21px);color:var(--mut);margin:4px 0 16px}
+.round{font-family:var(--M);font-weight:700;color:var(--mut);font-size:15px}
+#fb{position:fixed;left:50%;bottom:18px;transform:translate(-50%,150%);width:min(920px,calc(100% - 24px));z-index:20;visibility:hidden;transition:transform .35s cubic-bezier(.2,1.3,.4,1),visibility 0s .35s}
+#fb.show{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
+#fb .card{display:flex;gap:16px;align-items:center;padding:16px 20px}
+#fb.ok .card{background:var(--okf);border-color:var(--ok)}
+#fb.bad .card{background:var(--badf);border-color:var(--bad)}
+#fb .ic{width:52px;height:52px;flex:none;border-radius:var(--noder);display:grid;place-items:center;font-size:30px;font-weight:900;color:#fff}
+#fb.ok .ic{background:var(--ok)}#fb.bad .ic{background:var(--bad)}
+#fb .t{font-family:var(--H);font-weight:900;font-size:20px}
+#fb .ex{font-family:var(--M);font-weight:700;font-size:clamp(14px,1.8vw,17px);margin-top:4px;line-height:1.5;white-space:pre-line}
+#fb .btn{margin-left:auto;flex:none;padding:12px 24px}
+.pts{position:fixed;font-family:var(--M);font-weight:800;font-size:26px;color:var(--ok);pointer-events:none;z-index:30;animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.hero{font-family:var(--H);font-size:clamp(46px,9vw,104px);font-weight:900;line-height:.95;letter-spacing:-.02em}
+.route{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0}
+.stop{display:flex;align-items:center;gap:10px;background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--rs);padding:10px 14px;text-align:left;box-shadow:var(--pillsh)}
+.stop .n{width:38px;height:38px;border-radius:var(--noder);display:grid;place-items:center;color:#fff;font-family:var(--M);font-weight:700}
+.stop b{display:block;font-size:15px;letter-spacing:.06em;font-family:var(--H)}
+.stop small{color:var(--mut);font-size:13px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:860px;margin:8px auto 22px}
+.how div{background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--rs);padding:12px 14px;font-size:15px;color:var(--mut);text-align:left}
+.how b{color:var(--txt);display:block;font-size:16px;margin-bottom:3px}
+.rank{font-family:var(--H);font-size:clamp(110px,20vw,190px);font-weight:900;line-height:1;color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:820px;margin:18px auto}
+.stat{background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--rs);padding:14px;box-shadow:var(--pillsh)}
+.stat b{display:block;font-family:var(--M);font-size:clamp(24px,3.6vw,34px)}
+.stat small{color:var(--mut);font-family:var(--M);letter-spacing:.1em;font-size:12px}
+.trail{display:flex;flex-direction:column;gap:6px;width:100%;max-width:820px;margin:0 auto 20px}
+.trail .tr{display:flex;align-items:center;gap:10px;background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--rs);padding:8px 12px}
+.trail .tr b{width:150px;text-align:left;font-size:14px;letter-spacing:.06em;font-family:var(--H)}
+.trail .dots{display:flex;gap:6px;flex-wrap:wrap}
+.trail .dots i{width:18px;height:18px;border-radius:5px;background:var(--line)}
+.trail .dots i.y{background:var(--ok)}.trail .dots i.n{background:var(--bad)}
+.rule{font-family:var(--M);font-weight:700;font-size:clamp(17px,2.4vw,24px);background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--r);padding:18px 22px;margin:18px 0;max-width:820px;line-height:1.55;box-shadow:var(--pillsh)}
+.ex-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0 22px}
+.mark{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--noder);font-weight:900;font-size:22px;color:#fff;background:var(--ok)}
+.mark.n{background:var(--bad)}
+.row-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#mute{position:fixed;right:14px;bottom:14px;z-index:15;width:46px;height:46px;border-radius:50%;background:var(--pan);border:var(--bw) solid var(--cardline);font-size:20px}
+.timer{height:10px;border-radius:5px;background:var(--line);overflow:hidden;width:100%;margin:16px auto 0}
+.timer i{display:block;height:100%;background:var(--grad);width:100%}
+@media (max-width:760px){
+  .how{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  #map{margin-left:0}
+  #fb .card{flex-wrap:wrap}
+  #fb .btn{margin-left:0;width:100%}
+  .trail .tr b{width:110px}
+}
+
+body.fbon #stage{pointer-events:none}
+
+body{background:linear-gradient(#CFE2FF,#F4F8FF 60%) fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#2F6FDE22 3px,transparent 4px),radial-gradient(#E5486E22 3px,transparent 4px),radial-gradient(#1E9E6222 3px,transparent 4px);background-size:140px 140px,190px 190px,230px 230px;background-position:0 0,60px 90px,120px 30px}
+body::after{content:"";position:fixed;right:-160px;top:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(#FFD66BAA,#FFD66B00 70%);pointer-events:none}
+.tag{font-family:var(--H);font-weight:700}
+.rank{color:#FFC933;-webkit-text-stroke:6px #fff;paint-order:stroke fill;text-shadow:0 10px 0 #C98A00}
+#fb .card{border-width:4px}
+.pill{border-color:var(--blue)}
+.stop,.how div,.stat,.trail .tr,.rule{border-color:var(--blue);box-shadow:0 5px 0 var(--blue)}
+.lives i{font-size:18px}
+.xp{display:inline-flex;align-items:center;gap:6px;background:#1E9E62;color:#fff;font-family:var(--H);font-weight:700;padding:4px 12px;border-radius:999px}
+.star{color:#FFC933;text-shadow:0 3px 0 #E0A100}
+/* order */
+.chunk{background:#fff;border:4px solid var(--c,#2F6FDE);border-radius:22px;box-shadow:0 7px 0 var(--c,#2F6FDE)}
+.slots{display:grid;gap:10px;margin:0 auto 18px;width:100%;max-width:760px}
+.slotrow{display:flex;align-items:center;gap:12px;min-height:58px;border:3px dashed var(--line);border-radius:18px;padding:8px 14px;background:#ffffffaa;font-weight:800;font-size:clamp(15px,2vw,19px)}
+.slotrow .num{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--H);font-weight:700;color:#fff;background:#C5CCE0}
+.slotrow.fill{border-style:solid;border-color:var(--grn);background:#fff}
+.slotrow.fill .num{background:var(--grn)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;width:100%;max-width:980px;margin:0 auto}
+.stepc{padding:16px;font-weight:800;font-size:clamp(15px,2vw,19px);text-align:left;display:flex;gap:12px;align-items:center;transition:transform .08s}
+.stepc:active{transform:translateY(5px);box-shadow:0 2px 0 var(--c)}
+.stepc .ic{font-size:30px;flex:none}
+.stepc.used{visibility:hidden}
+/* which */
+.scene{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;padding:20px}
+.scene .emo{font-size:clamp(70px,10vw,110px);line-height:1;filter:drop-shadow(0 8px 0 #2F6FDE33)}
+.scene .say{font-family:var(--H);font-weight:600;font-size:clamp(20px,2.8vw,30px);max-width:620px;text-align:left}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.door{padding:20px 14px;font-weight:800;font-size:clamp(15px,2vw,19px);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.door:active{transform:translateY(5px);box-shadow:0 2px 0 var(--c)}
+.door b{font-family:var(--H);font-size:28px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c)}
+/* clean */
+.disk{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.disk .bar{flex:1;min-width:220px;height:40px;border-radius:20px;border:4px solid var(--txt);background:#fff;overflow:hidden;position:relative}
+.disk .bar i{display:block;height:100%;transition:width .6s cubic-bezier(.2,1.2,.4,1)}
+.disk .bar span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--H);font-weight:700}
+.goal{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--txt)}
+.cp{overflow:hidden}
+.cp .tb{background:var(--blue);color:#fff;font-family:var(--H);font-weight:700;padding:12px 18px;font-size:20px}
+.prog{display:grid;grid-template-columns:52px 1fr auto auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:2px solid var(--line);transition:opacity .4s,transform .4s}
+.prog .pi{font-size:30px;text-align:center}
+.prog b{font-family:var(--H);font-weight:600;font-size:19px}
+.prog small{display:block;color:var(--mut);font-weight:700}
+.prog .used{font-weight:800;font-size:14px;padding:4px 10px;border-radius:999px;background:#E6EEFF;color:var(--blue)}
+.prog .used.old{background:#FFF1E0;color:var(--org)}
+.unb{font-family:var(--H);font-weight:700;padding:8px 16px;border-radius:999px;background:#fff;border:3px solid var(--pink);color:var(--pink);box-shadow:0 4px 0 var(--pink)}
+.unb:active{transform:translateY(3px);box-shadow:none}
+.prog.gone{opacity:0;transform:translateX(60px);pointer-events:none}
+/* boss */
+.bossbar{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.bossbar svg{width:110px;height:110px;flex:none}
+.hp{flex:1;min-width:200px}
+.hp .bar{height:26px;border-radius:13px;border:4px solid var(--txt);background:#fff;overflow:hidden}
+.hp .bar i{display:block;height:100%;background:linear-gradient(90deg,#E5486E,#FF8FA8);transition:width .5s}
+.hp b{font-family:var(--H);font-weight:700;font-size:18px}
+.dev{display:flex;align-items:center;gap:16px;padding:20px;text-align:left}
+.dev .emo{font-size:64px}
+.dev p{font-family:var(--H);font-weight:600;font-size:clamp(19px,2.5vw,25px)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:760px){.doors{grid-template-columns:1fr}.door{flex-direction:row;text-align:left}.two{grid-template-columns:1fr}.prog{grid-template-columns:40px 1fr auto}.prog .used{grid-column:2}.prog .unb{grid-row:1/3;grid-column:3}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const COLS=['#2F6FDE','#7C3AED','#1E9E62','#D9730D','#E5486E','#0E93A0'];
+const HERO=`<svg viewBox="0 0 120 120" width="110" height="110" aria-hidden="true"><ellipse cx="60" cy="112" rx="38" ry="6" fill="#1E2A4A22"/><rect x="18" y="26" width="84" height="84" rx="24" fill="#1B4FB0"/><rect x="18" y="18" width="84" height="84" rx="24" fill="#2F6FDE" stroke="#fff" stroke-width="5"/><rect x="32" y="26" width="56" height="16" rx="8" fill="#ffffff40"/><ellipse cx="46" cy="58" rx="10" ry="12" fill="#fff"/><ellipse cx="74" cy="58" rx="10" ry="12" fill="#fff"/><circle cx="49" cy="60" r="5" fill="#1E2A4A"/><circle cx="77" cy="60" r="5" fill="#1E2A4A"/><path d="M48 78 Q60 88 72 78" stroke="#1E2A4A" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+const BOSS=`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="40" ry="6" fill="#1E2A4A22"/><rect x="14" y="40" width="92" height="56" rx="16" fill="#0E93A0" stroke="#fff" stroke-width="5"/><rect x="30" y="14" width="60" height="34" fill="#fff" stroke="#1E2A4A" stroke-width="4"/><rect x="28" y="88" width="64" height="12" rx="4" fill="#1E2A4A"/><path d="M34 58 l14 8 M86 58 l-14 8" stroke="#1E2A4A" stroke-width="6" stroke-linecap="round"/><circle cx="44" cy="70" r="6" fill="#E5486E"/><circle cx="76" cy="70" r="6" fill="#E5486E"/><path d="M48 84 l6-6 6 6 6-6 6 6" stroke="#fff" stroke-width="4" fill="none"/></svg>`;
+const ORDERS=[
+ {title:'Install from a CD / DVD',icon:'💿',steps:['Insert the DVD in the DVD drive','The AutoPlay box appears','Click "Run setup.exe"','Follow the setup instructions until you finish'],extra:['Unzip the file first']},
+ {title:'Install from the internet',icon:'🌐',steps:['Open "This PC" on the desktop','Open the Downloads folder','Double-click the downloaded file'],extra:['Insert the DVD in the DVD drive','Open the Control Panel']},
+ {title:'Install from a ZIP file',icon:'🗜️',steps:['Unzip the compressed file','Double-click the file to install it'],extra:['Double-click the .zip without unzipping','Click "Uninstall a program"']},
+ {title:'Uninstall a program',icon:'🗑️',steps:['Open the Control Panel','Click "Uninstall a program"','Right-click the program you want to remove','Select Uninstall'],extra:['Open the Downloads folder']}];
+const WHICH=[
+ {emo:'🗜️',say:'Ali downloaded Game.zip. What should he do FIRST?',ok:'Unzip the file',bad:['Double-click Game.zip directly','Insert a DVD'],hint:'Can you install from inside a zipped file?',why:'You cannot install from inside a zipped file — always unzip it first.'},
+ {emo:'💿',say:'You put a DVD in the drive and the AutoPlay box appears. Now what?',ok:'Click "Run setup.exe"',bad:['Open the Downloads folder','Unzip the DVD'],hint:'AutoPlay offers a command to start the setup.',why:'From a DVD: AutoPlay → Run setup.exe → follow the setup instructions.'},
+ {emo:'⚠️',say:'Your computer says "Storage almost full". What is the best fix?',ok:'Uninstall programs you do not use',bad:['Install more games','Download more files'],hint:'How can you get space back on the hard disk?',why:'Uninstalling unused programs frees space on the hard disk.'},
+ {emo:'🛠️',say:'Where do you go to remove a program?',ok:'Control Panel → Uninstall a program',bad:['The Downloads folder','The AutoPlay box'],hint:'Removing programs happens in a Windows settings window.',why:'Control Panel → Uninstall a program → right-click → Uninstall.'},
+ {emo:'💾',say:'What does INSTALLING a program mean?',ok:'Copying it to the hard disk and getting it ready to run',bad:['Deleting it from the computer','Connecting it to a printer'],hint:'Think about what happens to the program files on the hard disk.',why:'Installing = copying the program to the hard disk and getting it ready to run.'},
+ {emo:'📥',say:'You downloaded Paint_setup.exe from the internet. Where is it?',ok:'In the Downloads folder',bad:['In the DVD drive','Inside the Control Panel'],hint:'Files from the internet are saved in a special folder.',why:'Files from the internet go to the Downloads folder — double-click to install.'}];
+const PROGS=[
+ [['📝','Word','2.1 GB','today'],['🎮','Old Racing Game','3.8 GB','2 years ago'],['🌐','Web Browser','0.6 GB','today'],['🧩','Puzzle Trial','1.2 GB','never'],['🎨','Paint','0.2 GB','yesterday'],['🎬','Old Video Maker','2.6 GB','1 year ago']],
+ [['📊','Excel','1.9 GB','today'],['👾','Space Game Demo','2.9 GB','never'],['📚','School App','0.8 GB','today'],['🎵','Old Music Player','1.4 GB','3 years ago'],['💬','Chat App','0.5 GB','yesterday'],['🏁','Kart Game 2019','4.2 GB','2 years ago']]];
+const isOld=u=>/year|never/.test(u);
+const DEVICES=[
+ {emo:'🖨️',say:'The new printer supports plug and play.',ok:'auto',why:'Plug and play: connect it and Windows sets it up automatically.'},
+ {emo:'📷',say:'Windows already includes the driver for the web cam.',ok:'auto',why:'Windows has the driver → plug and play works automatically.'},
+ {emo:'🖷',say:'Windows does NOT include the driver for this scanner.',ok:'manual',why:'No driver in Windows → manual way: insert the CD/DVD with the driver.'},
+ {emo:'💿',say:'Windows asks you to insert the device\'s CD / DVD.',ok:'manual',why:'That is the manual way: Windows sets up the driver from the CD/DVD.'},
+ {emo:'⌨️',say:'You plug in a keyboard and Windows says "Device is ready".',ok:'auto',why:'Windows set it up by itself → plug and play.'}];
+const PRINTER=['Connect the printer cable to the USB port','Turn on the printer','Open the Control Panel','Select "View devices and printers"','Click "Add a printer"','Choose the printer driver (or Have Disk)','Label the printer and print a test page'];
+const CFG={key:'p1quest',lifeName:'heart',lifeChar:'❤',scoreName:'XP',lostTitle:'GAME OVER',doneTitle:'QUEST COMPLETE!',
+  praise:['Level up!','+XP! Great move!','Awesome!','You got it!','Super player!','Power up!'],
+  rankMsg:{S:'Legendary! You are a setup master!',A:'Awesome quest, hero!',B:'Good job! Play again to reach rank A.',C:'Keep playing — every try makes you stronger!'},
+  menuTop:()=>`<div style="animation:bob 1.6s ease-in-out infinite">${HERO}</div><style>@keyframes bob{50%{transform:translateY(-12px)}}</style>
+    <div class="tag" style="margin-top:6px">PREP 1 · LESSON 4</div><div class="hero" style="margin-top:6px;color:#2F6FDE;-webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:0 8px 0 #1B4FB0">SETUP<br><span style="color:#FFC933;text-shadow:0 8px 0 #C98A00">QUEST</span></div>
+    <p class="task" style="margin-top:14px">Help Ali set up his computer: <b style="color:var(--blue)">install</b> programs, <b style="color:var(--pink)">remove</b> the old ones and <b style="color:var(--grn)">set up</b> new hardware!</p>`,
+  stations:[
+    {id:'order',name:'STEP BY STEP',color:'#2F6FDE',what:'Put the steps in order',title:'World 1: Step by Step',rule:'Tap the steps in the RIGHT ORDER.\nCareful! Some cards do not belong.'},
+    {id:'which',name:'SMART CHOICE',color:'#7C3AED',what:'Pick the right move',title:'World 2: Smart Choice',rule:'Ali has a problem.\nChoose the best move to solve it!'},
+    {id:'clean',name:'FREE THE DISK',color:'#E5486E',what:'Uninstall to free space',title:'World 3: Free the Disk',rule:'The hard disk is almost full!\nUninstall the programs Ali has NOT used for a long time.\nKeep the programs he still uses.'},
+    {id:'boss',name:'PRINTER BOSS',color:'#0E93A0',boss:true,time:150,what:'Set up the hardware',title:'BOSS: The Printer Monster',rule:'Defeat the Printer Monster!\n1) Choose: plug and play (automatic) or manual (driver CD).\n2) Install the printer in the right order.'}],
+  gen:{order:()=>ORDERS.map(o=>({o,deck:shuffle([...o.steps,...o.extra])})),which:()=>shuffle(WHICH).slice(0,5).map(w=>({w,opts:shuffle([w.ok,...w.bad])})),clean:()=>PROGS.map(p=>({p:shuffle(p)})),
+    boss:()=>[{kind:'dev',list:shuffle(DEVICES).slice(0,4)},{kind:'steps',deck:shuffle(PRINTER)}]},
+  play:{},solve:{},wrong:{}
+};
+/* ---------- 1: order ---------- */
+CFG.play.order=q=>{const o=q.o;let done=0,miss=false;
+  $('#stage').innerHTML=`<div class="screen">${head(o.icon+' '+o.title,'Tap the steps in the right order. Skip the cards that do not belong!')}
+   <div class="slots">${o.steps.map((s,i)=>`<div class="slotrow" id="sl${i}"><span class="num">${i+1}</span><span>?</span></div>`).join('')}</div>
+   <div class="cards">${q.deck.map((s,i)=>`<button class="chunk stepc" style="--c:${COLS[i%6]}" data-s="${esc(s)}"><span class="ic">${['👉','⭐','🎯','🚀','💡','🔧'][i%6]}</span>${esc(s)}</button>`).join('')}</div></div>`;
+  $$('.stepc').forEach(b=>b.onclick=()=>{if(G.busy)return;SFX.tap();const s=b.dataset.s;
+    if(s===o.steps[done]){const r=$('#sl'+done);r.classList.add('fill');r.lastElementChild.textContent=s;b.classList.add('used');SFX.good();done++;
+      if(done===o.steps.length)finish(!miss,'',110)}
+    else{miss=true;if(o.extra.includes(s))b.classList.add('used');penalty(o.extra.includes(s)?`"${s}" does not belong in this task.`:`"${s}" is not step ${done+1}.\nThink: what has to happen ${done?'next':'first'}?`)}})};
+CFG.solve.order=q=>q.o.steps.slice($$('.slotrow.fill').length).map(s=>`.stepc[data-s="${s.replace(/"/g,'\\"')}"]`);
+CFG.wrong.order=q=>{const nx=q.o.steps[$$('.slotrow.fill').length];const c=$$('.stepc:not(.used)').find(b=>b.dataset.s!==nx);return [`.stepc[data-s="${c.dataset.s.replace(/"/g,'\\"')}"]`]};
+/* ---------- 2: which ---------- */
+CFG.play.which=q=>{const w=q.w;let miss=false,left=()=>0;
+  $('#stage').innerHTML=`<div class="screen">${head('Smart Choice','Choose the best move!')}
+   <div class="chunk scene" style="--c:#7C3AED"><div class="emo">${w.emo}</div><div class="say">${esc(w.say)}</div></div>
+   <div class="doors">${q.opts.map((o,i)=>`<button class="chunk door" style="--c:${COLS[[0,2,3][i]]}" data-v="${esc(o)}"><b>${'ABC'[i]}</b>${esc(o)}</button>`).join('')}</div>
+   <div class="timer"><i id="tb"></i></div></div>`;
+  const startT=()=>{left=roundTimer(15000,()=>{clearTimer();miss=true;penalty('Time is up! Read the problem again and choose.',startT)})};
+  const go=v=>{if(G.busy)return;SFX.tap();const ok=v===w.ok;
+    if(!ok){clearTimer();miss=true;const d=document.querySelector(`.door[data-v="${v.replace(/"/g,'\\"')}"]`);if(d){d.disabled=true;d.style.opacity=.35}penalty(`"${v}" is not the best move.\nHint: ${w.hint}`,startT);return}
+    finish(!miss,w.why,100,miss?0:Math.round(left()*40))};
+  $$('.door').forEach(b=>b.onclick=()=>go(b.dataset.v));keyHandler=e=>{const i='abc'.indexOf(e.key.toLowerCase());if(i>=0)go(q.opts[i])};startT()};
+CFG.solve.which=q=>[`.door[data-v="${q.w.ok.replace(/"/g,'\\"')}"]`];CFG.wrong.which=q=>[`.door[data-v="${q.w.bad[0].replace(/"/g,'\\"')}"]`];
+/* ---------- 3: clean ---------- */
+CFG.play.clean=q=>{const gb=s=>parseFloat(s);const total=20,used0=total*.96,oldSum=q.p.filter(x=>isOld(x[3])).reduce((a,x)=>a+gb(x[2]),0);let used=used0,miss=false,ended=false;const removed=new Set();
+  const goal=(used0-oldSum)/total*100+3;
+  $('#stage').innerHTML=`<div class="screen">${head('Free the Disk','Uninstall the programs Ali has NOT used for a long time. Keep the ones he still uses!')}
+   <div class="disk"><span style="font-size:40px">💽</span><div class="bar"><i id="fill"></i><div class="goal" style="left:${goal}%"></div><span id="pct"></span></div><span class="xp" id="goalt">GOAL ◂ ${Math.round(goal)}%</span></div>
+   <div class="chunk cp" style="--c:#2F6FDE"><div class="tb">Control Panel ▸ Uninstall a program</div>${q.p.map(([ic,n,sz,u],i)=>`<div class="prog" id="pg${i}"><div class="pi">${ic}</div><div><b>${esc(n)}</b><small>${sz}</small></div><span class="used ${isOld(u)?'old':''}">used: ${u}</span><button class="unb" data-i="${i}">Uninstall</button></div>`).join('')}</div></div>`;
+  const draw=()=>{const p=used/total*100;$('#fill').style.width=p+'%';$('#fill').style.background=p>goal?'linear-gradient(90deg,#E5486E,#FF8FA8)':'linear-gradient(90deg,#1E9E62,#5CC46A)';$('#pct').textContent=`${used.toFixed(1)} / ${total} GB used`};
+  $$('.unb').forEach(b=>b.onclick=()=>{if(G.busy||ended)return;const i=+b.dataset.i,[ic,n,sz,u]=q.p[i];SFX.tap();
+    if(!isOld(u)){miss=true;penalty(`Ali used ${n} ${u}! He still needs it.\nOnly uninstall programs he has not used for a long time.`);return}
+    removed.add(i);used-=gb(sz);$('#pg'+i).classList.add('gone');SFX.good();floatPts('-'+sz);draw();
+    if(q.p.every((x,k)=>!isOld(x[3])||removed.has(k))){ended=true;setTimeout(()=>finish(!miss,`Freed ${oldSum.toFixed(1)} GB! Uninstalling unused programs frees space on the hard disk.`,200),500)}});
+  draw()};
+CFG.solve.clean=q=>q.p.map((x,i)=>isOld(x[3])&&!document.querySelector('#pg'+i).classList.contains('gone')?`.unb[data-i="${i}"]`:null).filter(Boolean);
+CFG.wrong.clean=q=>[`.unb[data-i="${q.p.findIndex(x=>!isOld(x[3]))}"]`];
+/* ---------- boss ---------- */
+CFG.play.boss=q=>{let k=0,miss=false;const hpMax=q.kind==='dev'?q.list.length:PRINTER.length;
+  const frame=(inner)=>`<div class="screen">${head(q.kind==='dev'?'Plug and Play or Manual?':'Install the Printer','')}
+   <div class="bossbar"><div>${BOSS}</div><div class="hp"><b>PRINTER MONSTER</b><div class="bar"><i id="hp" style="width:100%"></i></div></div></div>${inner}</div>`;
+  const hit=()=>{SFX.good();floatPts('-HP');$('#hp').style.width=(100*(1-k/hpMax))+'%'};
+  if(q.kind==='dev'){
+    const draw=()=>{const d=q.list[k];$('#bossin').innerHTML=`<div class="chunk dev" style="--c:#0E93A0"><span class="emo">${d.emo}</span><p>${esc(d.say)}</p></div>
+      <div class="two"><button class="chunk door" style="--c:#1E9E62" data-v="auto"><b>⚡</b>Plug and play<br><small>Windows sets it up automatically</small></button><button class="chunk door" style="--c:#D9730D" data-v="manual"><b>💿</b>Manual way<br><small>Insert the CD / DVD with the driver</small></button></div>`;
+      $$('#bossin .door').forEach(b=>b.onclick=()=>choose(b.dataset.v))};
+    const choose=v=>{if(G.busy)return;SFX.tap();const d=q.list[k];if(v!==d.ok){miss=true;penalty(d.why);return}k++;hit();if(k>=q.list.length)finish(!miss,'Driver = software that lets the operating system run a device.',200);else draw()};
+    $('#stage').innerHTML=frame('<div id="bossin"></div>');draw();
+  }else{
+    $('#stage').innerHTML=frame(`<div class="slots" id="ps">${PRINTER.map((s,i)=>`<div class="slotrow" id="sl${i}"><span class="num">${i+1}</span><span>?</span></div>`).join('')}</div>
+      <div class="cards">${q.deck.map((s,i)=>`<button class="chunk stepc" style="--c:${COLS[i%6]}" data-s="${esc(s)}"><span class="ic">🖨️</span>${esc(s)}</button>`).join('')}</div>`);
+    $$('.stepc').forEach(b=>b.onclick=()=>{if(G.busy)return;SFX.tap();const s=b.dataset.s;
+      if(s===PRINTER[k]){const r=$('#sl'+k);r.classList.add('fill');r.lastElementChild.textContent=s;b.classList.add('used');k++;hit();if(k>=PRINTER.length){const left=Math.max(0,Math.round((G.bossEnd-Date.now())/1000));finish(!miss,'Printer installed! The monster is defeated! 🏆',300,miss?0:left*2)}}
+      else{miss=true;penalty(`Not yet! Step ${k+1} is: "${PRINTER[k]}"`)}});
+  }
+  bossTimer(()=>'The Printer Monster escaped!')};
+CFG.solve.boss=q=>{if(q.kind==='dev'){const k=q.list.length-Math.round(parseFloat($('#hp').style.width)/100*q.list.length);return [`.door[data-v="${q.list[k].ok}"]`]}
+  return PRINTER.slice($$('#ps .slotrow.fill').length).map(s=>`.stepc[data-s="${s.replace(/"/g,'\\"')}"]`)};
+CFG.wrong.boss=q=>{if(q.kind==='dev'){const k=q.list.length-Math.round(parseFloat($('#hp').style.width)/100*q.list.length);return [`.door[data-v="${q.list[k].ok==='auto'?'manual':'auto'}"]`]}
+  const k=$$('#ps .slotrow.fill').length;return [`.stepc[data-s="${PRINTER[(k+1)%PRINTER.length].replace(/"/g,'\\"')}"]`]};
+"use strict";
+/* ===== shared engine: scoring, lives, feedback, stations, results ===== */
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let AC=null,muted=store.get(CFG.key+'_mute')==='1';
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function beep(f,d=.12,type='sine',g=.15,when=0,slide=0){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+when;const o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const SFX={tap:()=>beep(700,.05,'square',.05),ok:()=>{beep(880,.12,'sine',.15);beep(1320,.18,'sine',.13,.08)},bad:()=>{beep(180,.25,'sawtooth',.09);beep(140,.3,'sawtooth',.07,.05)},
+  win:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',.14,i*.09)),boss:()=>beep(220,.6,'sawtooth',.06,0,660),good:()=>beep(1046,.1,'triangle',.12)};
+let G=null,keyHandler=null,fbNext=null;
+function newGame(){G={score:0,combo:0,maxCombo:0,lives:3,correct:0,total:0,st:0,r:0,rounds:[],log:CFG.stations.map(()=>[]),timer:null,busy:false,bossEnd:0}}
+function clearTimer(){if(G&&G.timer){clearInterval(G.timer);G.timer=null}}
+function hud(){
+  $('#hud').hidden=false;$('#score').textContent=G.score;$('#combo').textContent='x'+G.combo;
+  $('#lives').innerHTML=[0,1,2].map(i=>`<i class="${i>=G.lives?'off':''}">${CFG.lifeChar}</i>`).join('');
+  $('#map').innerHTML=CFG.stations.map((s,i)=>`${i?`<div class="wire ${i<=G.st?'done':''}"></div>`:''}<div class="node ${i<G.st?'done':''} ${i===G.st?'cur':''}" style="${i<G.st?'background:'+s.color:''}" title="${s.name}">${s.boss?'★':i+1}</div>`).join('');
+}
+function floatPts(txt){const r=$('#stage').getBoundingClientRect();const d=document.createElement('div');d.className='pts';d.textContent=txt;d.style.left=(r.left+r.width/2-30)+'px';d.style.top=(Math.max(80,r.top)+20)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
+function feedback(ok,title,ex,next,auto,label){
+  const fb=$('#fb');$('#fbNext').textContent=label||'NEXT ▸';fb.className=ok?'ok show':'bad show';fb.querySelector('.ic').textContent=ok?'✓':'✗';fb.querySelector('.t').textContent=title;fb.querySelector('.ex').textContent=ex||'';
+  document.body.classList.add('fbon');fbNext=()=>{fb.className='';fbNext=null;document.body.classList.remove('fbon');next()};$('#fbNext').style.display=auto?'none':'';
+  if(auto)setTimeout(()=>{if(fbNext)fbNext()},auto);else setTimeout(()=>$('#fbNext').focus(),50);
+}
+function hideFb(){$('#fb').className='';fbNext=null;document.body.classList.remove('fbon')}
+function shake(){const s=$('#stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
+/* answer ends the round */
+function answer(ok,ex,base,bonus=0){
+  if(G.busy)return;G.busy=true;clearTimer();G.total++;G.log[G.st].push(ok);
+  if(ok){G.correct++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);const pts=base+bonus+Math.min(G.combo-1,5)*10;G.score+=pts;SFX.ok();floatPts('+'+pts);hud();
+    feedback(true,pick(CFG.praise)+(G.combo>2?`  Combo x${G.combo}!`:''),ex,nextRound,ex?1700:900)}
+  else{G.combo=0;G.lives--;SFX.bad();shake();hud();feedback(false,G.lives>0?'Not quite — here is why:':CFG.lostTitle,ex,G.lives>0?nextRound:()=>results(false))}
+}
+/* penalty: a mistake inside a round that does not end it (lose a life, keep playing) */
+function penalty(ex,onBack){G.combo=0;G.lives--;G.hadMiss=true;SFX.bad();shake();hud();
+  if(G.lives<=0){clearTimer();G.total++;G.log[G.st].push(false);G.busy=true;feedback(false,CFG.lostTitle,ex,()=>results(false));return}
+  feedback(false,'Oops — try again!',ex,()=>{if(onBack)onBack()},0,'TRY AGAIN ↻')}
+/* finish: end a round that allows retries (a miss already cost a life, so no second penalty) */
+function finish(clean,ex,base,bonus=0){if(clean)return answer(true,ex,base,bonus);if(G.busy)return;G.busy=true;clearTimer();G.total++;G.log[G.st].push(false);const pts=Math.round(base/2);G.score+=pts;SFX.good();floatPts('+'+pts);hud();feedback(true,`Solved after a retry! +${pts}`,ex,nextRound,ex?2000:1100)}
+function menu(){
+  clearTimer();hideFb();$('#hud').hidden=true;const best=+store.get(CFG.key+'_best')||0;
+  $('#stage').innerHTML=`<div class="screen center" style="padding-top:clamp(10px,3vh,34px)">${CFG.menuTop()}
+    <div class="route">${CFG.stations.map((s,i)=>`<div class="stop"><div class="n" style="background:${s.color}">${s.boss?'★':i+1}</div><div><b>${s.name}</b><small>${s.what}</small></div></div>`).join('')}</div>
+    <div class="how"><div><b>✓ Right answer</b>Points + combo bonus</div><div><b>✗ Wrong answer</b>You lose one ${CFG.lifeName} and see why</div><div><b>3 ${CFG.lifeName}s</b>Clear a station to get one back. Lose all three and the game ends</div></div>
+    <button class="btn" id="start">START ▸</button>${best?`<p class="round" style="margin-top:16px">BEST SCORE: ${best}</p>`:''}</div>`;
+  $('#start').onclick=()=>{ac();newGame();stationIntro()};
+}
+function stationIntro(){
+  hideFb();hud();const s=CFG.stations[G.st];G.rounds=CFG.gen[s.id]();G.r=0;if(s.boss)SFX.boss();
+  $('#stage').innerHTML=`<div class="screen center" style="padding-top:16px">
+    <div class="tag" style="color:${s.color}">${s.boss?'FINAL ROUND · BOSS':'STATION '+(G.st+1)+' OF '+(CFG.stations.length-1)}</div>
+    <h2 style="margin-top:6px">${s.title}</h2><div class="uline" style="margin:10px auto 0"></div>
+    <div class="rule">${s.rule.replace(/\n/g,'<br>')}</div>${CFG.introExtra&&CFG.introExtra[s.id]?CFG.introExtra[s.id]():''}
+    <button class="btn" id="go">${s.boss?'START BOSS ▸':'GO ▸'}</button></div>`;
+  $('#go').onclick=()=>{if(s.boss&&s.time)G.bossEnd=Date.now()+s.time*1000;playRound()};$('#go').focus();
+}
+function nextRound(){G.busy=false;G.r++;if(G.r<G.rounds.length)playRound();else stationClear()}
+function stationClear(){
+  hideFb();clearTimer();const s=CFG.stations[G.st];const L=G.log[G.st],ok=L.filter(Boolean).length;
+  if(G.st===CFG.stations.length-1)return results(true);
+  SFX.win();const healed=G.lives<3;if(healed)G.lives++;G.st++;hud();
+  $('#stage').innerHTML=`<div class="screen center" style="padding-top:40px"><div class="tag">STATION CLEARED</div><h2 style="margin-top:6px">${s.name} <span style="color:${s.color}">✓</span></h2><div class="uline" style="margin:10px auto 18px"></div>
+    <p class="task">${ok} / ${L.length} correct ${ok===L.length?'— flawless!':''}${healed?`<br><b style="color:var(--acc)">+1 ${CFG.lifeName} restored</b>`:''}</p>
+    <div class="ex-row">${L.map(v=>`<div class="mark ${v?'':'n'}">${v?'✓':'✗'}</div>`).join('')}</div>
+    <button class="btn" id="go">NEXT STATION ▸</button></div>`;
+  $('#go').onclick=stationIntro;$('#go').focus();
+}
+function results(done){
+  hideFb();clearTimer();keyHandler=null;const acc=G.total?Math.round(G.correct/G.total*100):0;
+  let rank=acc>=95&&done===true?'S':acc>=80?'A':acc>=60?'B':'C';if(done!==true&&rank==='S')rank='A';
+  const prev=+store.get(CFG.key+'_best')||0,best=Math.max(prev,G.score),isNew=G.score>prev&&G.score>0;store.set(CFG.key+'_best',best);if(done)SFX.win();
+  $('#hud').hidden=true;
+  $('#stage').innerHTML=`<div class="screen center" style="padding-top:10px">
+    <div class="tag">${done==='time'?'TIME IS UP':done?CFG.doneTitle:CFG.lostTitle}</div><div class="rank">${rank}</div><p class="task" style="color:var(--txt);font-weight:700">${CFG.rankMsg[rank]}</p>
+    <div class="stats"><div class="stat"><b>${G.score}</b><small>${CFG.scoreName||'SCORE'}${isNew?' · NEW BEST!':''}</small></div><div class="stat"><b>${acc}%</b><small>ACCURACY</small></div><div class="stat"><b>x${G.maxCombo}</b><small>BEST COMBO</small></div><div class="stat"><b>${best}</b><small>BEST SCORE</small></div></div>
+    <div class="trail">${CFG.stations.map((s,i)=>`<div class="tr"><b style="color:${s.color}">${s.name}</b><div class="dots">${G.log[i].map(v=>`<i class="${v?'y':'n'}"></i>`).join('')||'<small style="color:var(--mut)">not reached</small>'}</div></div>`).join('')}</div>
+    <div class="row-btns"><button class="btn" id="again">PLAY AGAIN ▸</button><button class="btn ghost" id="home">MENU</button></div></div>`;
+  $('#again').onclick=()=>{newGame();stationIntro()};$('#home').onclick=menu;$('#again').focus();
+}
+function head(title,task){const s=CFG.stations[G.st];return `<div class="head"><div><div class="tag" style="color:${s.color}">${s.boss?'BOSS':'STATION '+(G.st+1)} · ${s.name}</div><h2>${title}</h2><div class="uline"></div></div><div class="round">ROUND ${G.r+1} / ${G.rounds.length}${s.boss&&s.time?` · <span id="bt"></span>`:''}</div></div><p class="task">${task}</p>`}
+function bossTimer(onOut){const tick=()=>{const left=Math.max(0,Math.ceil((G.bossEnd-Date.now())/1000));const el=$('#bt');if(el){el.textContent=`⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.style.color=left<=20?'var(--bad)':''}
+  if(left<=0&&!G.busy){clearTimer();G.busy=true;G.total++;G.log[G.st].push(false);G.combo=0;SFX.bad();hud();feedback(false,'Time is up!',onOut?onOut():'',()=>results('time'))}};G.timer=setInterval(tick,250);tick()}
+function roundTimer(ms,onOut){const t0=Date.now();G.timer=setInterval(()=>{const p=1-(Date.now()-t0)/ms;const tb=$('#tb');if(tb)tb.style.width=Math.max(0,p*100)+'%';if(p<=0)onOut()},50);return()=>Math.max(0,1-(Date.now()-t0)/ms)}
+function playRound(){hideFb();G.busy=false;keyHandler=null;clearTimer();hud();window.scrollTo(0,0);CFG.play[CFG.stations[G.st].id](G.rounds[G.r])}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&fbNext&&$('#fbNext').style.display!=='none'){e.preventDefault();fbNext();return}if(keyHandler&&!fbNext)keyHandler(e)});
+function boot(){
+  document.body.insertAdjacentHTML('beforeend',`<div id="fb" role="status" aria-live="polite"><div class="card"><div class="ic"></div><div><div class="t"></div><div class="ex"></div></div><button class="btn" id="fbNext">NEXT ▸</button></div></div><button id="mute" aria-label="Sound on/off"></button>`);
+  $('#app').insertAdjacentHTML('afterbegin',`<div id="hud" hidden><div class="pill"><span class="lab">${CFG.scoreName||'SCORE'}</span><span id="score">0</span></div><div class="pill"><span class="lab">COMBO</span><span id="combo">x0</span></div><div class="pill"><span class="lab">${CFG.lifeName.toUpperCase()}</span><span class="lives" id="lives"></span></div><div id="map"></div></div><div id="stage"></div>`);
+  $('#fbNext').onclick=()=>{if(fbNext)fbNext()};
+  $('#mute').textContent=muted?'🔇':'🔊';$('#mute').onclick=()=>{muted=!muted;store.set(CFG.key+'_mute',muted?'1':'0');$('#mute').textContent=muted?'🔇':'🔊'};
+  window.__g={get state(){return G},cur(){const s=CFG.stations[G.st].id;return {s,q:G.rounds[G.r]}},solve(w){const s=CFG.stations[G.st].id,q=G.rounds[G.r];return (w?CFG.wrong:CFG.solve)[s](q)},stationIntro};
+  menu();
+}
+
+boot();
+</script>
+</body>
+</html>
