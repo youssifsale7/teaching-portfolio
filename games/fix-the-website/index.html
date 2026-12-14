@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix the Website · UX / UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;600;700;800;900&family=Space+Mono:wght@700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8EA;--pan:#FFFFFF;--line:#1C1F4E;--cardline:#1C1F4E;--txt:#1C1F4E;--mut:#4A4F7C;
+  --acc:#4B2FA0;--accsoft:#4B2FA044;--acc2:#E5486E;--ok:#2FA36B;--bad:#E5484D;--okf:#D8F7E7;--badf:#FFE1E1;--life:#1C1F4E;
+  --H:"Archivo Black","Arial Black",Arial,sans-serif;--B:Inter,Arial,sans-serif;--M:"Space Mono","Courier New",monospace;
+  --r:6px;--rs:4px;--pillr:4px;--noder:4px;--bw:3px;--cardsh:8px 8px 0 #1C1F4E;--pillsh:4px 4px 0 #1C1F4E;
+  --btnr:4px;--btnbg:#FFD84D;--btntxt:#1C1F4E;--btnbw:3px;--btnline:#1C1F4E;--btnsh:6px 6px 0 #1C1F4E;--press:6px,6px;
+  --grad:linear-gradient(90deg,#FFD84D 0 33%,#9FD0FF 33% 66%,#FF9EC4 66%);
+  --yel:#FFD84D;--sky:#9FD0FF;--lav:#C9BDFF;--mint:#8FE0B8;--pink:#FF9EC4;--org:#FFB066;--red:#FF6B6B;--pur:#4B2FA0}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:var(--B);color:var(--txt);background:var(--bg);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+#app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:18px 16px 120px;min-height:100vh;display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.card{background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--r);box-shadow:var(--cardsh)}
+.panel{padding:clamp(16px,3vw,30px)}
+.center{display:flex;flex-direction:column;align-items:center;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--H);font-weight:800;font-size:clamp(17px,2.2vw,21px);letter-spacing:.05em;
+  padding:16px 34px;border-radius:var(--btnr);background:var(--btnbg);color:var(--btntxt);border:var(--btnbw) solid var(--btnline);box-shadow:var(--btnsh);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(var(--press));box-shadow:none}
+.btn.ghost{background:var(--pan);color:var(--txt)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+#hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+.pill{display:flex;align-items:center;gap:8px;background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--pillr);padding:7px 15px;font-weight:800;font-size:17px;box-shadow:var(--pillsh)}
+.pill .lab{font-family:var(--M);font-size:13px;color:var(--mut);letter-spacing:.12em;font-weight:700}
+#score{font-family:var(--M);font-size:21px;min-width:60px;text-align:right;font-weight:700}
+#combo{font-family:var(--M);color:var(--acc2);font-weight:700}
+.lives{display:flex;gap:5px;align-items:center;font-size:20px;line-height:1}
+.lives i{font-style:normal;color:var(--life)}
+.lives i.off{color:var(--line);filter:grayscale(1)}
+#map{display:flex;align-items:center;margin-left:auto}
+#map .node{width:32px;height:32px;border-radius:var(--noder);border:var(--bw) solid var(--cardline);background:var(--pan);font-family:var(--M);font-weight:700;font-size:13px;display:grid;place-items:center;color:var(--mut)}
+#map .wire{width:16px;height:4px;background:var(--line)}
+#map .node.done{color:#fff;border-color:var(--txt)}
+#map .node.cur{box-shadow:0 0 0 4px var(--accsoft);border-color:var(--acc);color:var(--acc)}
+#map .wire.done{background:var(--acc)}
+#stage{flex:1;display:flex;flex-direction:column}
+.screen{animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.tag{font-family:var(--M);font-size:15px;font-weight:700;letter-spacing:.14em;color:var(--acc)}
+h1,h2{font-family:var(--H);font-weight:900;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4.2vw,44px)}
+.uline{height:7px;border-radius:4px;background:var(--grad);width:160px;margin-top:8px}
+.task{font-size:clamp(17px,2.2vw,21px);color:var(--mut);margin:4px 0 16px}
+.round{font-family:var(--M);font-weight:700;color:var(--mut);font-size:15px}
+#fb{position:fixed;left:50%;bottom:18px;transform:translate(-50%,150%);width:min(920px,calc(100% - 24px));z-index:20;visibility:hidden;transition:transform .35s cubic-bezier(.2,1.3,.4,1),visibility 0s .35s}
+#fb.show{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
+#fb .card{display:flex;gap:16px;align-items:center;padding:16px 20px}
+#fb.ok .card{background:var(--okf);border-color:var(--ok)}
+#fb.bad .card{background:var(--badf);border-color:var(--bad)}
+#fb .ic{width:52px;height:52px;flex:none;border-radius:var(--noder);display:grid;place-items:center;font-size:30px;font-weight:900;color:#fff}
+#fb.ok .ic{background:var(--ok)}#fb.bad .ic{background:var(--bad)}
+#fb .t{font-family:var(--H);font-weight:900;font-size:20px}
+#fb .ex{font-family:var(--M);font-weight:700;font-size:clamp(14px,1.8vw,17px);margin-top:4px;line-height:1.5;white-space:pre-line}
+#fb .btn{margin-left:auto;flex:none;padding:12px 24px}
+.pts{position:fixed;font-family:var(--M);font-weight:800;font-size:26px;color:var(--ok);pointer-events:none;z-index:30;animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.hero{font-family:var(--H);font-size:clamp(46px,9vw,104px);font-weight:900;line-height:.95;letter-spacing:-.02em}
+.route{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0}
+.stop{display:flex;align-items:center;gap:10px;background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--rs);padding:10px 14px;text-align:left;box-shadow:var(--pillsh)}
+.stop .n{width:38px;height:38px;border-radius:var(--noder);display:grid;place-items:center;color:#fff;font-family:var(--M);font-weight:700}
+.stop b{display:block;font-size:15px;letter-spacing:.06em;font-family:var(--H)}
+.stop small{color:var(--mut);font-size:13px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:860px;margin:8px auto 22px}
+.how div{background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--rs);padding:12px 14px;font-size:15px;color:var(--mut);text-align:left}
+.how b{color:var(--txt);display:block;font-size:16px;margin-bottom:3px}
+.rank{font-family:var(--H);font-size:clamp(110px,20vw,190px);font-weight:900;line-height:1;color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:820px;margin:18px auto}
+.stat{background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--rs);padding:14px;box-shadow:var(--pillsh)}
+.stat b{display:block;font-family:var(--M);font-size:clamp(24px,3.6vw,34px)}
+.stat small{color:var(--mut);font-family:var(--M);letter-spacing:.1em;font-size:12px}
+.trail{display:flex;flex-direction:column;gap:6px;width:100%;max-width:820px;margin:0 auto 20px}
+.trail .tr{display:flex;align-items:center;gap:10px;background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--rs);padding:8px 12px}
+.trail .tr b{width:150px;text-align:left;font-size:14px;letter-spacing:.06em;font-family:var(--H)}
+.trail .dots{display:flex;gap:6px;flex-wrap:wrap}
+.trail .dots i{width:18px;height:18px;border-radius:5px;background:var(--line)}
+.trail .dots i.y{background:var(--ok)}.trail .dots i.n{background:var(--bad)}
+.rule{font-family:var(--M);font-weight:700;font-size:clamp(17px,2.4vw,24px);background:var(--pan);border:var(--bw) solid var(--cardline);border-radius:var(--r);padding:18px 22px;margin:18px 0;max-width:820px;line-height:1.55;box-shadow:var(--pillsh)}
+.ex-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0 22px}
+.mark{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--noder);font-weight:900;font-size:22px;color:#fff;background:var(--ok)}
+.mark.n{background:var(--bad)}
+.row-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#mute{position:fixed;right:14px;bottom:14px;z-index:15;width:46px;height:46px;border-radius:50%;background:var(--pan);border:var(--bw) solid var(--cardline);font-size:20px}
+.timer{height:10px;border-radius:5px;background:var(--line);overflow:hidden;width:100%;margin:16px auto 0}
+.timer i{display:block;height:100%;background:var(--grad);width:100%}
+@media (max-width:760px){
+  .how{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  #map{margin-left:0}
+  #fb .card{flex-wrap:wrap}
+  #fb .btn{margin-left:0;width:100%}
+  .trail .tr b{width:110px}
+}
+
+body.fbon #stage{pointer-events:none}
+
+body{background-color:var(--bg);background-image:radial-gradient(#1C1F4E22 1.6px,transparent 1.8px);background-size:22px 22px}
+h2{text-transform:uppercase}
+.tag,.trail .tr b{color:var(--txt)!important}
+.lives i{color:#E5486E}
+.uline{border-radius:0;height:8px;border:2px solid var(--line)}
+.tag{font-family:var(--M)}
+.hero{text-transform:uppercase}
+.rank{color:var(--txt);text-shadow:8px 8px 0 #FFD84D}
+.btn.ghost{background:#fff}
+#map .node.done{border-color:var(--line)}
+.stamp{display:inline-block;font-family:var(--H);font-size:clamp(16px,2vw,20px);padding:6px 14px;border:3px solid var(--line);background:#fff;box-shadow:4px 4px 0 var(--line);transform:rotate(-3deg)}
+/* sort */
+.sortwrap{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:16px;align-items:center}
+.bin{min-height:190px;border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .08s}
+.bin:active{transform:translate(6px,6px);box-shadow:none}
+.bin b{font-family:var(--H);font-size:clamp(40px,6vw,64px);line-height:1}
+.bin span{font-weight:800;font-size:clamp(14px,1.8vw,18px)}
+.stmt{background:#fff;border:3px solid var(--line);box-shadow:8px 8px 0 var(--line);padding:24px;font-weight:800;font-size:clamp(19px,2.6vw,27px);line-height:1.35;text-align:center;transform:rotate(-1deg);animation:drop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drop{from{transform:translateY(-60px) rotate(-6deg);opacity:0}}
+/* mini website */
+.site{background:#fff;border:3px solid var(--line);box-shadow:8px 8px 0 var(--line);overflow:hidden;font-family:Inter,Arial,sans-serif;color:#1C1F4E;position:relative}
+.site .chrome{display:flex;gap:6px;align-items:center;background:var(--line);padding:8px 12px}
+.site .chrome i{width:11px;height:11px;border-radius:50%;display:block}
+.site .chrome u{flex:1;height:16px;border-radius:8px;background:#3A3E72;margin-left:10px;text-decoration:none}
+.z{position:relative;cursor:pointer;transition:outline-color .1s;outline:3px dashed transparent;outline-offset:-3px}
+.site.tapme .z:hover{outline-color:#4B2FA066}
+.z.found{outline:4px solid var(--bad)!important}
+.z.found::after{content:attr(data-label);position:absolute;right:6px;top:6px;background:var(--bad);color:#fff;font:800 12px Inter,Arial;padding:3px 8px;border:2px solid var(--line);z-index:3}
+.z.miss{outline:4px solid #999!important}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.tile{background:#fff;border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);padding:10px;display:flex;flex-direction:column;gap:8px;text-align:left;transition:transform .08s}
+.tile:active{transform:translate(6px,6px);box-shadow:none}
+.tile .pv{border:2px solid var(--line);overflow:hidden;height:118px;position:relative;background:#fff}
+.tile b{font-family:var(--H);font-size:15px}
+.layout2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.badgeQ{display:inline-block;font-family:var(--H);background:var(--yel);border:3px solid var(--line);box-shadow:4px 4px 0 var(--line);padding:6px 12px;margin-bottom:12px}
+@media (max-width:760px){.sortwrap{grid-template-columns:1fr 1fr}.sortwrap .stmt{grid-column:1/-1;order:-1}.bin{min-height:120px}.tiles{grid-template-columns:1fr}.layout2{grid-template-columns:1fr}.tile .pv{height:100px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ---------- the mini website: 6 zones, each with good and bad variants ---------- */
+const ZONES=['nav','heading','text','banner','buttons','cards'];
+const ZINFO={
+  nav:{label:'UX · Navigation',principle:'UX — Ease of navigation',bad:'The menu is a confusing mess of nested items. Users cannot find what they need.'},
+  heading:{label:'UI · Fonts',principle:'UI — Fonts',bad:'The heading uses a decorative font that is hard to read. Use a simple, clear font.'},
+  text:{label:'UX · Clarity',principle:'UX — Clarity',bad:'The text is tiny, pale and ornate. Information must be clear and easy to read.'},
+  banner:{label:'UI · Colors',principle:'UI — Colors',bad:'Loud clashing colours (red, yellow, purple) are annoying. Use calm, harmonious colours.'},
+  buttons:{label:'UX · Consistency',principle:'UX — Consistency',bad:'Every button has a different shape and colour. Buttons should look the same everywhere.'},
+  cards:{label:'UI · Layout',principle:'UI — Layout',bad:'Elements are packed and overlapping. Divide the page into clear sections.'}
+};
+const V={
+ nav:{good:()=>`<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#FFD84D;border-bottom:3px solid #1C1F4E;flex-wrap:wrap"><b style="font-family:var(--H);font-size:15px;margin-right:auto">📚 City Library</b>${['Home','Books','Authors','Contact'].map((t,i)=>`<span style="padding:5px 12px;border:2px solid #1C1F4E;background:${i?'#fff':'#1C1F4E'};color:${i?'#1C1F4E':'#fff'};font:800 13px Inter,Arial">${t}</span>`).join('')}</div>`,
+  bad:()=>`<div style="position:relative;height:74px;background:#FFF3D6;border-bottom:3px solid #1C1F4E;overflow:hidden">${['Home ▾','Books ▾','New ▾','Kids ▾','More ▾','Help ▾','Sale ▾','Old ▾','Shop ▾','Info ▾','Login ▾'].map((t,i)=>`<span style="position:absolute;left:${(i*37)%88}%;top:${(i*23)%52+4}px;transform:rotate(${(i%3-1)*7}deg);padding:2px 6px;font:700 11px Inter;background:${['#9FD0FF','#FF9EC4','#FFD84D','#C9BDFF','#8FE0B8'][i%5]};border:1px solid #1C1F4E">${t}</span>`).join('')}</div>`,
+  bad2:()=>`<div style="display:flex;gap:10px;padding:12px;background:#1C1F4E;justify-content:flex-end">${'☰ ◆ ● ▲'.split(' ').map(t=>`<span style="color:#fff;font-size:18px">${t}</span>`).join('')}</div>`,
+  bad3:()=>`<div style="padding:10px;font:700 12px Inter;background:#FFF3D6;border-bottom:3px solid #1C1F4E">Home › Books › Kids › Stories › Old › Archive › 2019 › More › Page 7 › Other › …</div>`},
+ heading:{good:()=>`<div style="padding:14px 16px 2px;font:900 clamp(22px,3vw,30px) Inter,Arial;color:#1C1F4E">Find your next book</div>`,
+  bad:()=>`<div style="padding:14px 16px 2px;font:600 clamp(22px,3vw,30px) 'Dancing Script','Brush Script MT',cursive;color:#6B5B95;font-style:italic">Find your next book</div>`,
+  bad2:()=>`<div style="padding:10px 16px 2px;font:900 34px Inter;color:#fff;-webkit-text-stroke:2px #1C1F4E;letter-spacing:6px;transform:scaleY(1.3)">FIND BOOK</div>`,
+  bad3:()=>`<div style="padding:14px 16px 2px;font:600 10px Inter;color:#1C1F4E">Find your next book</div>`},
+ text:{good:()=>`<div style="padding:4px 16px 12px;font:600 15px/1.5 Inter,Arial;color:#2B2F5C">Search 20,000 books by title, author or topic. Borrow online and pick up today.</div>`,
+  bad:()=>`<div style="padding:4px 16px 12px;font:italic 9px/1.4 Georgia,serif;color:#C9C3D6">search twenty thousand volumes by title, author or topic and borrow them online to collect at your leisure today</div>`,
+  bad2:()=>`<div style="padding:4px 16px 12px;font:300 13px Inter;letter-spacing:3px;color:#9AA0C3;text-transform:uppercase">search 20,000 books by title author topic</div>`,
+  bad3:()=>`<div style="padding:4px 16px 12px;font:700 15px Inter;color:#FFF8C6;background:#FFF3A0">Search 20,000 books by title, author or topic.</div>`},
+ banner:{good:()=>`<div style="margin:0 16px;padding:12px 14px;background:#E3ECF7;border:2px solid #3B6EA5;color:#24507F;font:800 15px Inter">📢 New books every week — visit the New Arrivals shelf.</div>`,
+  bad:()=>`<div style="margin:0 16px;padding:12px 14px;background:linear-gradient(90deg,#FF0033,#FFEE00,#B000FF);color:#00FF66;font:900 16px Inter;text-shadow:1px 1px #FF00AA">📢 NEW BOOKS!!! EVERY WEEK!!!</div>`,
+  bad2:()=>`<div style="margin:0 16px;padding:12px 14px;background:#151937;color:#111;font:800 15px Inter">📢 New books every week.</div>`,
+  bad3:()=>`<div style="margin:0 16px;padding:12px 14px;background:repeating-linear-gradient(90deg,#00FF44 0 20px,#FF00AA 20px 40px);color:#FFEE00;font:900 15px Inter">📢 NEW BOOKS</div>`},
+ buttons:{good:()=>`<div style="display:flex;gap:10px;padding:12px 16px;flex-wrap:wrap">${['Search','Borrow','Join'].map(t=>`<span style="padding:8px 18px;background:#FFD84D;border:2px solid #1C1F4E;box-shadow:3px 3px 0 #1C1F4E;font:800 14px Inter">${t}</span>`).join('')}</div>`,
+  bad:()=>`<div style="display:flex;gap:12px;padding:12px 16px;align-items:center;flex-wrap:wrap"><span style="padding:8px 18px;background:#FF6B6B;font:800 14px Inter">Search</span><span style="width:58px;height:58px;border-radius:50%;background:#9FD0FF;display:grid;place-items:center;font:italic 700 12px Georgia">borrow</span><span style="padding:4px 10px;border-radius:20px;border:2px dashed #2FA36B;font:700 11px Inter;transform:rotate(8deg)">JOIN?</span></div>`,
+  bad2:()=>`<div style="display:flex;gap:6px;padding:12px 16px">${['Search','Borrow','Join'].map(t=>`<span style="padding:1px 4px;background:#FFD84D;border:1px solid #1C1F4E;font:700 8px Inter">${t}</span>`).join('')}</div>`,
+  bad3:()=>`<div style="display:flex;gap:10px;padding:12px 16px">${[['Search','#FF6B6B','0'],['Borrow','#8FE0B8','20px'],['Join','#C9BDFF','50%']].map(([t,c,r])=>`<span style="padding:8px 14px;background:${c};border-radius:${r};font:800 13px Inter">${t}</span>`).join('')}</div>`},
+ cards:{good:()=>`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:4px 16px 16px">${[['Novels','#9FD0FF'],['Science','#8FE0B8'],['Kids','#FF9EC4']].map(([t,c])=>`<div style="border:2px solid #1C1F4E;background:${c};padding:8px"><b style="font:800 13px Inter">${t}</b><div style="height:6px;background:#1C1F4E33;margin-top:8px"></div><div style="height:6px;width:70%;background:#1C1F4E33;margin-top:5px"></div></div>`).join('')}</div>`,
+  bad:()=>`<div style="position:relative;height:96px;margin:4px 16px 16px;overflow:hidden">${[...Array(9)].map((_,i)=>`<div style="position:absolute;left:${(i*29)%78}%;top:${(i*17)%54}px;width:${60+(i*13)%50}px;height:${30+(i*7)%26}px;transform:rotate(${(i%5-2)*6}deg);background:${['#9FD0FF','#FF9EC4','#FFD84D','#C9BDFF','#8FE0B8','#FFB066'][i%6]};border:2px solid #1C1F4E;font:700 10px Inter;padding:2px">Item ${i+1}</div>`).join('')}</div>`,
+  bad2:()=>`<div style="padding:4px 16px 16px;font:700 9px/1.1 Inter">${['Novels','Science','Kids','News','Events','Clubs','Help'].map(t=>`<div style="background:#eee;margin:0">${t}</div>`).join('')}</div>`,
+  bad3:()=>`<div style="display:flex;gap:0;padding:4px 16px 16px">${['Novels','Science','Kids','News','Events','Clubs'].map((t,i)=>`<div style="flex:1;margin-left:-14px;border:2px solid #1C1F4E;background:${['#9FD0FF','#FF9EC4','#FFD84D'][i%3]};font:700 10px Inter;padding:14px 2px;transform:rotate(${(i%2?4:-4)}deg)">${t}</div>`).join('')}</div>`}
+};
+function site(flaws,opts={}){return `<div class="site ${opts.tap?'tapme':''}"><div class="chrome"><i style="background:#FF6B6B"></i><i style="background:#FFD84D"></i><i style="background:#8FE0B8"></i><u></u></div>
+  ${ZONES.map(z=>`<div class="z" data-z="${z}" data-label="${ZINFO[z].label}">${V[z][flaws.includes(z)?'bad':'good']()}</div>`).join('')}</div>`}
+/* ---------- statements for UX / UI sorting ---------- */
+const STMTS=[
+ ['The main menu has clear buttons: Home, Books, Authors.','UX','Ease of navigation — how the site WORKS.'],
+ ['I can find what I need quickly and easily.','UX','Finding things easily is the user EXPERIENCE.'],
+ ['Information is clear and easy to understand.','UX','Clarity is a UX principle.'],
+ ['Buttons look and work the same on every page.','UX','Consistency is a UX principle.'],
+ ['Users feel happy using the site and come back.','UX','A satisfied user who returns = good UX.'],
+ ['The colours are calm and harmonious, like blue and gray.','UI','Colors is a UI principle — how it LOOKS.'],
+ ['The font is simple and formal, not decorative.','UI','Fonts is a UI principle.'],
+ ['The page is divided into clear sections: Home, News, Articles.','UI','Layout is a UI principle.'],
+ ['The buttons are big enough to press easily.','UI','Button size and look belong to the User INTERFACE.'],
+ ['A beautiful interface makes a good first impression.','UI','Looking attractive = UI.']];
+const CFG={key:'p2fix',lifeName:'heart',lifeChar:'♥',lostTitle:'WEBSITE CLOSED',doneTitle:'WEBSITE LAUNCHED!',
+  praise:['Great eye!','Designer move!','Nailed it!','Users love it!','Clean fix!','Pro designer!'],
+  rankMsg:{S:'Top designer! A perfect website.',A:'Excellent design skills!',B:'Good job! Play again to reach rank A.',C:'Keep practising — every fix makes you a better designer!'},
+  menuTop:()=>`<div class="stamp" style="background:#C9BDFF">PREP 2 · LESSON 1</div><div class="hero" style="margin-top:20px">FIX THE<br><span style="background:#FFD84D;border:4px solid #1C1F4E;box-shadow:8px 8px 0 #1C1F4E;padding:0 14px;display:inline-block;margin-top:8px">WEBSITE</span></div>
+    <p class="task" style="margin-top:26px">A library website is full of design problems. Use what you know about <b style="color:var(--txt)">UX</b> (how it works) and <b style="color:var(--txt)">UI</b> (how it looks) to fix it!</p>`,
+  stations:[
+    {id:'sort',name:'UX OR UI?',color:'#9FD0FF',what:'Sort the ideas',title:'UX or UI?',rule:'UX = how it WORKS (navigation, clarity, consistency)\nUI = how it LOOKS (colors, fonts, layout)\nSort every idea into the right box.'},
+    {id:'spot',name:'SPOT IT',color:'#FF9EC4',what:'Find the design problem',title:'Spot the Problem',rule:'Each version of the website has ONE design problem.\nTap the part of the page that is wrong.'},
+    {id:'fix',name:'FIX IT',color:'#8FE0B8',what:'Choose the best design',title:'Fix It',rule:'Look at the broken part of the website.\nChoose the design that fixes it\nusing the UX and UI principles.'},
+    {id:'review',name:'DESIGN REVIEW',color:'#FFD84D',boss:true,time:120,what:'Find 3 problems fast',title:'BOSS: Design Review',rule:'The client wants a review NOW!\nEach website has THREE problems. Find them all.\nA wrong tap costs one life.'}],
+  gen:{
+    sort:()=>{const ux=shuffle(STMTS.filter(s=>s[1]==='UX')).slice(0,3),ui=shuffle(STMTS.filter(s=>s[1]==='UI')).slice(0,3);return shuffle([...ux,...ui]).map(s=>({s}))},
+    spot:()=>shuffle(ZONES).slice(0,4).map(z=>({z})),
+    fix:()=>shuffle(ZONES).slice(0,4).map(z=>({z,opts:shuffle(['good','bad2','bad3'])})),
+    review:()=>[0,1].map(()=>({flaws:shuffle(ZONES).slice(0,3)}))},
+  play:{},solve:{},wrong:{}
+};
+/* ---------- 1: sort ---------- */
+CFG.play.sort=q=>{const [txt,ans,why]=q.s;
+  $('#stage').innerHTML=`<div class="screen">${head('UX or UI?','Is this idea about how the site WORKS (UX) or how it LOOKS (UI)?')}
+   <div class="sortwrap"><button class="bin" data-v="UX" style="background:#9FD0FF"><b>UX</b><span>how it WORKS</span><small style="font-weight:600">navigation · clarity · consistency</small></button>
+   <div class="stmt">“${esc(txt)}”</div>
+   <button class="bin" data-v="UI" style="background:#FF9EC4"><b>UI</b><span>how it LOOKS</span><small style="font-weight:600">colors · fonts · layout</small></button></div>
+   <div class="timer"><i id="tb"></i></div></div>`;
+  const left=roundTimer(9000,()=>answer(false,`Too slow! It is ${ans}: ${why}`,0));
+  const go=v=>{SFX.tap();answer(v===ans,`${ans}: ${why}`,100,v===ans?Math.round(left()*50):0)};
+  $$('.bin').forEach(b=>b.onclick=()=>go(b.dataset.v));keyHandler=e=>{if(e.key==='ArrowLeft')go('UX');if(e.key==='ArrowRight')go('UI')}};
+CFG.solve.sort=q=>[`.bin[data-v="${q.s[1]}"]`];CFG.wrong.sort=q=>[`.bin[data-v="${q.s[1]==='UX'?'UI':'UX'}"]`];
+/* ---------- 2: spot ---------- */
+CFG.play.spot=q=>{
+  $('#stage').innerHTML=`<div class="screen">${head('Spot the Problem','This page has ONE design problem. Tap it!')}<div style="max-width:760px;width:100%;margin:0 auto">${site([q.z],{tap:true})}</div></div>`;
+  $$('.z').forEach(el=>el.onclick=()=>{SFX.tap();const z=el.dataset.z,ok=z===q.z;$(`.z[data-z="${q.z}"]`).classList.add('found');if(!ok)el.classList.add('miss');
+    answer(ok,`${ZINFO[q.z].principle}\n${ZINFO[q.z].bad}`,100)})};
+CFG.solve.spot=q=>[`.z[data-z="${q.z}"]`];CFG.wrong.spot=q=>[`.z[data-z="${ZONES.find(z=>z!==q.z)}"]`];
+/* ---------- 3: fix ---------- */
+const FIXNAME={good:'',bad2:'',bad3:''};
+CFG.play.fix=q=>{
+  $('#stage').innerHTML=`<div class="screen">${head('Fix It','The highlighted part breaks a design principle. Choose the design that fixes it.')}
+   <div class="layout2"><div id="st">${site([q.z])}</div><div><div class="badgeQ">${ZINFO[q.z].label}</div><p style="font-weight:700;line-height:1.5">${ZINFO[q.z].bad}</p></div></div>
+   <div class="tiles">${q.opts.map((o,i)=>`<button class="tile" data-v="${o}"><b>DESIGN ${'ABC'[i]}</b><div class="pv">${V[q.z][o]()}</div></button>`).join('')}</div></div>`;
+  $(`.z[data-z="${q.z}"]`).classList.add('found');
+  $$('.tile').forEach(t=>t.onclick=()=>{SFX.tap();const ok=t.dataset.v==='good';if(ok){$(`.z[data-z="${q.z}"]`).innerHTML=V[q.z].good();$(`.z[data-z="${q.z}"]`).classList.remove('found')}
+    const i=q.opts.indexOf('good');answer(ok,ok?`${ZINFO[q.z].principle} — fixed!`:`Design ${'ABC'[i]} is the fix. ${ZINFO[q.z].principle}: ${ZINFO[q.z].bad.split('. ').slice(-1)[0]}`,120)})};
+CFG.solve.fix=q=>['.tile[data-v="good"]'];CFG.wrong.fix=q=>['.tile[data-v="bad2"]'];
+/* ---------- boss: design review ---------- */
+CFG.play.review=q=>{const found=new Set();let miss=false;
+  $('#stage').innerHTML=`<div class="screen">${head('Design Review','Find all THREE problems on this page. Wrong taps cost a life!')}
+   <p class="round" id="cnt" style="margin-bottom:10px"></p><div style="max-width:760px;width:100%;margin:0 auto">${site(q.flaws,{tap:true})}</div></div>`;
+  const cnt=()=>$('#cnt').textContent=`FOUND ${found.size} / 3`;cnt();
+  $$('.z').forEach(el=>el.onclick=()=>{if(G.busy||found.has(el.dataset.z))return;const z=el.dataset.z;
+    if(q.flaws.includes(z)){found.add(z);el.classList.add('found');SFX.good();floatPts('✓');cnt();
+      if(found.size===3){const left=Math.max(0,Math.round((G.bossEnd-Date.now())/1000));finish(!miss,q.flaws.map(f=>`${ZINFO[f].principle}`).join('\n'),300,miss?0:left*2)}}
+    else{miss=true;el.classList.add('miss');setTimeout(()=>el.classList.remove('miss'),600);penalty(`That part follows the design principles — it is fine.\nLook for problems with navigation, clarity, consistency, colors, fonts or layout.`)}});
+  bossTimer(()=>'Problems left: '+q.flaws.filter(f=>!found.has(f)).map(f=>ZINFO[f].principle).join(', '))};
+CFG.solve.review=q=>q.flaws.filter(f=>!document.querySelector(`.z[data-z="${f}"]`).classList.contains('found')).map(f=>`.z[data-z="${f}"]`);
+CFG.wrong.review=q=>[`.z[data-z="${ZONES.find(z=>!q.flaws.includes(z))}"]`];
+"use strict";
+/* ===== shared engine: scoring, lives, feedback, stations, results ===== */
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let AC=null,muted=store.get(CFG.key+'_mute')==='1';
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function beep(f,d=.12,type='sine',g=.15,when=0,slide=0){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+when;const o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const SFX={tap:()=>beep(700,.05,'square',.05),ok:()=>{beep(880,.12,'sine',.15);beep(1320,.18,'sine',.13,.08)},bad:()=>{beep(180,.25,'sawtooth',.09);beep(140,.3,'sawtooth',.07,.05)},
+  win:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',.14,i*.09)),boss:()=>beep(220,.6,'sawtooth',.06,0,660),good:()=>beep(1046,.1,'triangle',.12)};
+let G=null,keyHandler=null,fbNext=null;
+function newGame(){G={score:0,combo:0,maxCombo:0,lives:3,correct:0,total:0,st:0,r:0,rounds:[],log:CFG.stations.map(()=>[]),timer:null,busy:false,bossEnd:0}}
+function clearTimer(){if(G&&G.timer){clearInterval(G.timer);G.timer=null}}
+function hud(){
+  $('#hud').hidden=false;$('#score').textContent=G.score;$('#combo').textContent='x'+G.combo;
+  $('#lives').innerHTML=[0,1,2].map(i=>`<i class="${i>=G.lives?'off':''}">${CFG.lifeChar}</i>`).join('');
+  $('#map').innerHTML=CFG.stations.map((s,i)=>`${i?`<div class="wire ${i<=G.st?'done':''}"></div>`:''}<div class="node ${i<G.st?'done':''} ${i===G.st?'cur':''}" style="${i<G.st?'background:'+s.color:''}" title="${s.name}">${s.boss?'★':i+1}</div>`).join('');
+}
+function floatPts(txt){const r=$('#stage').getBoundingClientRect();const d=document.createElement('div');d.className='pts';d.textContent=txt;d.style.left=(r.left+r.width/2-30)+'px';d.style.top=(Math.max(80,r.top)+20)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
+function feedback(ok,title,ex,next,auto,label){
+  const fb=$('#fb');$('#fbNext').textContent=label||'NEXT ▸';fb.className=ok?'ok show':'bad show';fb.querySelector('.ic').textContent=ok?'✓':'✗';fb.querySelector('.t').textContent=title;fb.querySelector('.ex').textContent=ex||'';
+  document.body.classList.add('fbon');fbNext=()=>{fb.className='';fbNext=null;document.body.classList.remove('fbon');next()};$('#fbNext').style.display=auto?'none':'';
+  if(auto)setTimeout(()=>{if(fbNext)fbNext()},auto);else setTimeout(()=>$('#fbNext').focus(),50);
+}
+function hideFb(){$('#fb').className='';fbNext=null;document.body.classList.remove('fbon')}
+function shake(){const s=$('#stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
+/* answer ends the round */
+function answer(ok,ex,base,bonus=0){
+  if(G.busy)return;G.busy=true;clearTimer();G.total++;G.log[G.st].push(ok);
+  if(ok){G.correct++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);const pts=base+bonus+Math.min(G.combo-1,5)*10;G.score+=pts;SFX.ok();floatPts('+'+pts);hud();
+    feedback(true,pick(CFG.praise)+(G.combo>2?`  Combo x${G.combo}!`:''),ex,nextRound,ex?1700:900)}
+  else{G.combo=0;G.lives--;SFX.bad();shake();hud();feedback(false,G.lives>0?'Not quite — here is why:':CFG.lostTitle,ex,G.lives>0?nextRound:()=>results(false))}
+}
+/* penalty: a mistake inside a round that does not end it (lose a life, keep playing) */
+function penalty(ex,onBack){G.combo=0;G.lives--;G.hadMiss=true;SFX.bad();shake();hud();
+  if(G.lives<=0){clearTimer();G.total++;G.log[G.st].push(false);G.busy=true;feedback(false,CFG.lostTitle,ex,()=>results(false));return}
+  feedback(false,'Oops — try again!',ex,()=>{if(onBack)onBack()},0,'TRY AGAIN ↻')}
+/* finish: end a round that allows retries (a miss already cost a life, so no second penalty) */
+function finish(clean,ex,base,bonus=0){if(clean)return answer(true,ex,base,bonus);if(G.busy)return;G.busy=true;clearTimer();G.total++;G.log[G.st].push(false);const pts=Math.round(base/2);G.score+=pts;SFX.good();floatPts('+'+pts);hud();feedback(true,`Solved after a retry! +${pts}`,ex,nextRound,ex?2000:1100)}
+function menu(){
+  clearTimer();hideFb();$('#hud').hidden=true;const best=+store.get(CFG.key+'_best')||0;
+  $('#stage').innerHTML=`<div class="screen center" style="padding-top:clamp(10px,3vh,34px)">${CFG.menuTop()}
+    <div class="route">${CFG.stations.map((s,i)=>`<div class="stop"><div class="n" style="background:${s.color}">${s.boss?'★':i+1}</div><div><b>${s.name}</b><small>${s.what}</small></div></div>`).join('')}</div>
+    <div class="how"><div><b>✓ Right answer</b>Points + combo bonus</div><div><b>✗ Wrong answer</b>You lose one ${CFG.lifeName} and see why</div><div><b>3 ${CFG.lifeName}s</b>Clear a station to get one back. Lose all three and the game ends</div></div>
+    <button class="btn" id="start">START ▸</button>${best?`<p class="round" style="margin-top:16px">BEST SCORE: ${best}</p>`:''}</div>`;
+  $('#start').onclick=()=>{ac();newGame();stationIntro()};
+}
+function stationIntro(){
+  hideFb();hud();const s=CFG.stations[G.st];G.rounds=CFG.gen[s.id]();G.r=0;if(s.boss)SFX.boss();
+  $('#stage').innerHTML=`<div class="screen center" style="padding-top:16px">
+    <div class="tag" style="color:${s.color}">${s.boss?'FINAL ROUND · BOSS':'STATION '+(G.st+1)+' OF '+(CFG.stations.length-1)}</div>
+    <h2 style="margin-top:6px">${s.title}</h2><div class="uline" style="margin:10px auto 0"></div>
+    <div class="rule">${s.rule.replace(/\n/g,'<br>')}</div>${CFG.introExtra&&CFG.introExtra[s.id]?CFG.introExtra[s.id]():''}
+    <button class="btn" id="go">${s.boss?'START BOSS ▸':'GO ▸'}</button></div>`;
+  $('#go').onclick=()=>{if(s.boss&&s.time)G.bossEnd=Date.now()+s.time*1000;playRound()};$('#go').focus();
+}
+function nextRound(){G.busy=false;G.r++;if(G.r<G.rounds.length)playRound();else stationClear()}
+function stationClear(){
+  hideFb();clearTimer();const s=CFG.stations[G.st];const L=G.log[G.st],ok=L.filter(Boolean).length;
+  if(G.st===CFG.stations.length-1)return results(true);
+  SFX.win();const healed=G.lives<3;if(healed)G.lives++;G.st++;hud();
+  $('#stage').innerHTML=`<div class="screen center" style="padding-top:40px"><div class="tag">STATION CLEARED</div><h2 style="margin-top:6px">${s.name} <span style="color:${s.color}">✓</span></h2><div class="uline" style="margin:10px auto 18px"></div>
+    <p class="task">${ok} / ${L.length} correct ${ok===L.length?'— flawless!':''}${healed?`<br><b style="color:var(--acc)">+1 ${CFG.lifeName} restored</b>`:''}</p>
+    <div class="ex-row">${L.map(v=>`<div class="mark ${v?'':'n'}">${v?'✓':'✗'}</div>`).join('')}</div>
+    <button class="btn" id="go">NEXT STATION ▸</button></div>`;
+  $('#go').onclick=stationIntro;$('#go').focus();
+}
+function results(done){
+  hideFb();clearTimer();keyHandler=null;const acc=G.total?Math.round(G.correct/G.total*100):0;
+  let rank=acc>=95&&done===true?'S':acc>=80?'A':acc>=60?'B':'C';if(done!==true&&rank==='S')rank='A';
+  const prev=+store.get(CFG.key+'_best')||0,best=Math.max(prev,G.score),isNew=G.score>prev&&G.score>0;store.set(CFG.key+'_best',best);if(done)SFX.win();
+  $('#hud').hidden=true;
+  $('#stage').innerHTML=`<div class="screen center" style="padding-top:10px">
+    <div class="tag">${done==='time'?'TIME IS UP':done?CFG.doneTitle:CFG.lostTitle}</div><div class="rank">${rank}</div><p class="task" style="color:var(--txt);font-weight:700">${CFG.rankMsg[rank]}</p>
+    <div class="stats"><div class="stat"><b>${G.score}</b><small>${CFG.scoreName||'SCORE'}${isNew?' · NEW BEST!':''}</small></div><div class="stat"><b>${acc}%</b><small>ACCURACY</small></div><div class="stat"><b>x${G.maxCombo}</b><small>BEST COMBO</small></div><div class="stat"><b>${best}</b><small>BEST SCORE</small></div></div>
+    <div class="trail">${CFG.stations.map((s,i)=>`<div class="tr"><b style="color:${s.color}">${s.name}</b><div class="dots">${G.log[i].map(v=>`<i class="${v?'y':'n'}"></i>`).join('')||'<small style="color:var(--mut)">not reached</small>'}</div></div>`).join('')}</div>
+    <div class="row-btns"><button class="btn" id="again">PLAY AGAIN ▸</button><button class="btn ghost" id="home">MENU</button></div></div>`;
+  $('#again').onclick=()=>{newGame();stationIntro()};$('#home').onclick=menu;$('#again').focus();
+}
+function head(title,task){const s=CFG.stations[G.st];return `<div class="head"><div><div class="tag" style="color:${s.color}">${s.boss?'BOSS':'STATION '+(G.st+1)} · ${s.name}</div><h2>${title}</h2><div class="uline"></div></div><div class="round">ROUND ${G.r+1} / ${G.rounds.length}${s.boss&&s.time?` · <span id="bt"></span>`:''}</div></div><p class="task">${task}</p>`}
+function bossTimer(onOut){const tick=()=>{const left=Math.max(0,Math.ceil((G.bossEnd-Date.now())/1000));const el=$('#bt');if(el){el.textContent=`⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.style.color=left<=20?'var(--bad)':''}
+  if(left<=0&&!G.busy){clearTimer();G.busy=true;G.total++;G.log[G.st].push(false);G.combo=0;SFX.bad();hud();feedback(false,'Time is up!',onOut?onOut():'',()=>results('time'))}};G.timer=setInterval(tick,250);tick()}
+function roundTimer(ms,onOut){const t0=Date.now();G.timer=setInterval(()=>{const p=1-(Date.now()-t0)/ms;const tb=$('#tb');if(tb)tb.style.width=Math.max(0,p*100)+'%';if(p<=0)onOut()},50);return()=>Math.max(0,1-(Date.now()-t0)/ms)}
+function playRound(){hideFb();G.busy=false;keyHandler=null;clearTimer();hud();window.scrollTo(0,0);CFG.play[CFG.stations[G.st].id](G.rounds[G.r])}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&fbNext&&$('#fbNext').style.display!=='none'){e.preventDefault();fbNext();return}if(keyHandler&&!fbNext)keyHandler(e)});
+function boot(){
+  document.body.insertAdjacentHTML('beforeend',`<div id="fb" role="status" aria-live="polite"><div class="card"><div class="ic"></div><div><div class="t"></div><div class="ex"></div></div><button class="btn" id="fbNext">NEXT ▸</button></div></div><button id="mute" aria-label="Sound on/off"></button>`);
+  $('#app').insertAdjacentHTML('afterbegin',`<div id="hud" hidden><div class="pill"><span class="lab">${CFG.scoreName||'SCORE'}</span><span id="score">0</span></div><div class="pill"><span class="lab">COMBO</span><span id="combo">x0</span></div><div class="pill"><span class="lab">${CFG.lifeName.toUpperCase()}</span><span class="lives" id="lives"></span></div><div id="map"></div></div><div id="stage"></div>`);
+  $('#fbNext').onclick=()=>{if(fbNext)fbNext()};
+  $('#mute').textContent=muted?'🔇':'🔊';$('#mute').onclick=()=>{muted=!muted;store.set(CFG.key+'_mute',muted?'1':'0');$('#mute').textContent=muted?'🔇':'🔊'};
+  window.__g={get state(){return G},cur(){const s=CFG.stations[G.st].id;return {s,q:G.rounds[G.r]}},solve(w){const s=CFG.stations[G.st].id,q=G.rounds[G.r];return (w?CFG.wrong:CFG.solve)[s](q)},stationIntro};
+  menu();
+}
+
+boot();
+</script>
+</body>
+</html>
